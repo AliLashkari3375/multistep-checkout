@@ -1,0 +1,155 @@
+/* Multistep Checkout for WooCommerce. Copyright (c) 2026 Ali Lashkari. All Rights Reserved. */
+:root { --msc-accent: #2563eb; }
+
+.msc .msc-steps {
+	display: flex;
+	list-style: none;
+	margin: 0 0 24px;
+	padding: 0;
+	gap: 8px;
+	counter-reset: none;
+}
+.msc .msc-step { flex: 1 1 0; position: relative; }
+.msc .msc-step::after {
+	content: "";
+	position: absolute;
+	top: 16px;
+	inset-inline-start: calc(50% + 22px);
+	inset-inline-end: calc(-50% + 22px);
+	height: 2px;
+	background: #d9dde3;
+}
+.msc .msc-step:last-child::after { display: none; }
+.msc .msc-step.is-done::after { background: var(--msc-accent); }
+.msc .msc-step__btn {
+	all: unset;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	width: 100%;
+	cursor: pointer;
+	text-align: center;
+	font-size: 14px;
+	line-height: 1.4;
+	color: #6b7280;
+}
+.msc .msc-step__btn:focus-visible { outline: 2px solid var(--msc-accent); outline-offset: 2px; border-radius: 6px; }
+.msc .msc-step__num {
+	display: grid;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	background: #eef0f3;
+	color: #6b7280;
+	font-weight: 700;
+	position: relative;
+	z-index: 1;
+}
+.msc .msc-step.is-current .msc-step__num { background: var(--msc-accent); color: #fff; }
+.msc .msc-step.is-current .msc-step__btn { color: #111827; font-weight: 700; }
+.msc .msc-step.is-done .msc-step__num { background: var(--msc-accent); color: #fff; opacity: .85; }
+.msc .msc-step.is-done .msc-step__btn { color: #374151; }
+
+/* ---- which parts show in which step ---- */
+.msc.msc-step-ship #customer_details,
+.msc.msc-step-pay #customer_details,
+.msc.msc-step-info .msc-ship,
+.msc.msc-step-pay .msc-ship,
+.msc.msc-step-ship .msc-actions--info,
+.msc.msc-step-pay .msc-actions--info,
+.msc.msc-step-info #payment,
+.msc.msc-step-ship #payment,
+.msc.msc-step-info .msc-recap,
+.msc.msc-step-ship .msc-recap,
+.msc.msc-step-info .msc-paybar,
+.msc.msc-step-ship .msc-paybar { display: none !important; }
+
+/* the real shipping rows stay in the form (they hold the radios) but our cards replace them visually */
+.msc tr.woocommerce-shipping-totals { display: none; }
+.msc .msc-ship-line { margin: 0 0 10px; font-size: 14px; color: #374151; }
+
+/* ---- shipping cards ---- */
+.msc .msc-group { margin-bottom: 16px; }
+.msc .msc-group__title { margin: 0 0 8px; font-size: 15px; }
+.msc .msc-card {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 14px 16px;
+	margin: 0 0 10px;
+	border: 1.5px solid #d9dde3;
+	border-radius: 12px;
+	background: #fff;
+	cursor: pointer;
+	transition: border-color .15s, box-shadow .15s;
+}
+.msc .msc-card:hover { border-color: #aab2bf; }
+.msc .msc-card.is-selected { border-color: var(--msc-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--msc-accent) 15%, transparent); }
+.msc .msc-card__input { position: absolute; opacity: 0; pointer-events: none; }
+.msc .msc-card__dot {
+	flex: 0 0 auto;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	border: 2px solid #b6bcc7;
+	background: #fff;
+	box-sizing: border-box;
+}
+.msc .msc-card.is-selected .msc-card__dot { border: 5px solid var(--msc-accent); }
+.msc .msc-card__text { margin: 0; cursor: pointer; flex: 1 1 auto; font-weight: 600; display: block; }
+.msc .msc-empty { margin: 0; padding: 14px 16px; border-radius: 12px; background: #fff7ed; color: #9a3412; }
+
+/* ---- recap ---- */
+.msc .msc-recap {
+	margin: 0 0 16px;
+	padding: 14px 16px;
+	border: 1.5px solid #e5e7eb;
+	border-radius: 12px;
+	background: #f9fafb;
+	font-size: 14px;
+	line-height: 1.8;
+}
+.msc .msc-recap:empty { display: none; }
+.msc .msc-recap__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.msc .msc-recap__ship { margin-top: 4px; color: #374151; }
+.msc .msc-ltr { direction: ltr; unicode-bidi: plaintext; text-align: start; }
+.msc .msc-link { all: unset; cursor: pointer; color: var(--msc-accent); font-size: 13px; text-decoration: underline; }
+.msc .msc-link:focus-visible { outline: 2px solid var(--msc-accent); }
+
+/* ---- buttons ---- */
+.msc .msc-actions, .msc .msc-paybar { display: flex; gap: 10px; justify-content: space-between; margin: 18px 0; }
+.msc .msc-actions--info { justify-content: flex-end; }
+.msc .msc-btn {
+	all: unset;
+	box-sizing: border-box;
+	cursor: pointer;
+	padding: 12px 22px;
+	border-radius: 10px;
+	font-weight: 700;
+	font-size: 15px;
+	line-height: 1.3;
+	text-align: center;
+}
+.msc .msc-btn:focus-visible { outline: 2px solid var(--msc-accent); outline-offset: 2px; }
+.msc .msc-btn--primary { background: var(--msc-accent); color: #fff; }
+.msc .msc-btn--primary:hover { filter: brightness(.93); }
+.msc .msc-btn--ghost { background: #eef0f3; color: #374151; }
+.msc .msc-btn--ghost:hover { background: #e2e5ea; }
+.msc.msc-busy .msc-next { opacity: .6; pointer-events: none; }
+
+/* ---- errors ---- */
+.msc .form-row.msc-invalid input.input-text,
+.msc .form-row.msc-invalid select,
+.msc .form-row.msc-invalid .select2-selection { border-color: #dc2626 !important; }
+.msc .msc-err { display: block; margin-top: 4px; font-size: 12.5px; color: #dc2626; }
+
+@media (max-width: 600px) {
+	.msc .msc-step__label { font-size: 12px; }
+	.msc .msc-actions .msc-btn, .msc .msc-paybar .msc-btn { flex: 1 1 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.msc .msc-card { transition: none; }
+}
